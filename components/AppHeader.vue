@@ -74,7 +74,7 @@
                         </span>
                     </a>
                     <!-- Documentation Button -->
-                    <a :href="`https://doc.pnltracker.app/${locale}`" target="_blank" rel="noopener noreferrer"
+                    <a :href="`https://pnltracker.app/${locale}`" target="_blank" rel="noopener noreferrer"
                         class="hidden md:flex items-center px-2 py-2 rounded-lg text-default hover:bg-accented transition-colors"
                         :title="$t('components.app_header.documentation')">
                         <UIcon name="i-heroicons-book-open" class="w-5 h-5" />
@@ -179,7 +179,7 @@
                             </a>
 
                             <!-- Documentation Link -->
-                            <a :href="`https://doc.pnltracker.app/${locale}`" target="_blank"
+                            <a :href="`https://pnltracker.app/${locale}`" target="_blank"
                                 rel="noopener noreferrer" class="header-mobile-link">
                                 <UIcon name="i-heroicons-book-open" class="header-menu-icon" />
                                 {{ $t('components.app_header.documentation') }}

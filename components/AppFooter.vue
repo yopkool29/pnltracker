@@ -12,7 +12,7 @@
                     class="text-muted hover:text-primary transition-colors">
                     <UIcon name="i-lucide-github" class="w-6 h-6" />
                 </a>
-                <a :href="`https://doc.pnltracker.app/${locale}`" target="_blank" rel="noopener noreferrer"
+                <a :href="`https://pnltracker.app/${locale}`" target="_blank" rel="noopener noreferrer"
                     class="text-muted hover:text-primary transition-colors">
                     <UIcon name="i-heroicons-book-open" class="w-6 h-6" />
                 </a>
