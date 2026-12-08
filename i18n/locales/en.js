@@ -302,7 +302,7 @@ export default {
             already_user: 'Already a user?',
             login_link: 'Log in',
             doc_link: 'Documentation',
-            doc_url: 'https://doc.pnltracker.app',
+            doc_url: 'https://pnltracker.app',
         },
         trades: {
             tabs: {

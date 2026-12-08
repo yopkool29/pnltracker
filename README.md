@@ -36,7 +36,7 @@
 | ![Trade edition](./docs/images/tradeEdition.png) | ![Tag management](./docs/images/tagsEdition.png) |
 
 
-> 📖 See the full documentation with screenshots and guides at [doc.pnltracker.app](https://doc.pnltracker.app)
+> 📖 See the full documentation with screenshots and guides at [pnltracker.app](https://pnltracker.app)
 
 ## 🛠️ Technologies
 
