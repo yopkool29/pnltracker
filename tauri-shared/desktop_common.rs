@@ -282,11 +282,12 @@ pub fn wait_for_nitro(child: &mut Child, port: u16) -> DesktopResult<()> {
 		if let Some(status) = child.try_wait()? {
 			return Err(std::io::Error::other(format!("Nitro exited with {status}")).into());
 		}
-		// Tenter une vraie requête HTTP GET sur / pour confirmer que Nitro
-		// sert l'application (SSR), pas seulement que le port TCP est ouvert.
+		// Sonde /api/health plutôt que / : le premier rendu SSR de / peut
+		// dépasser le timeout à froid (chargement des chunks, init Prisma)
+		// alors que /api/health répond dès que le routeur Nitro est prêt.
 		if let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(500)) {
 			let _ = stream.set_read_timeout(Some(Duration::from_millis(2000)));
-			let request = b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+			let request = b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
 			if stream.write_all(request).is_ok() {
 				let mut buf = [0u8; 256];
 				if let Ok(n) = stream.read(&mut buf) {
@@ -347,6 +348,26 @@ pub fn close_splashscreen_delayed(handle: &tauri::AppHandle, delay_ms: u64) {
 	if let Some(splash) = handle.get_webview_window("splashscreen") {
 		let _ = splash.close();
 	}
+}
+
+// Affiche l'erreur d'initialisation dans le splashscreen, sinon il tourne
+// indéfiniment sans que l'utilisateur sache pourquoi. Le texte est échappé
+// via JSON pour être inséré dans le script JS.
+pub fn show_init_error(handle: &tauri::AppHandle, data_dir: &Path, error: &str) {
+	let Some(splash) = handle.get_webview_window("splashscreen") else {
+		return;
+	};
+	let text = format!(
+		"Échec du démarrage de PnlTracker.\n{error}\n\nDétails : {}",
+		data_dir.join("desktop-error.log").display()
+	);
+	let Ok(text_js) = serde_json::to_string(&text) else {
+		return;
+	};
+	let script = format!(
+		"document.body.innerHTML = '<div style=\"max-width:340px;padding:0 16px;font-size:13px;color:#ff9b9b;text-align:center;line-height:1.5;white-space:pre-wrap\">' + {text_js} + '</div>';"
+	);
+	let _ = splash.eval(script);
 }
 
 // Nettoie le postmaster.pid stale laissé par un arrêt brutal

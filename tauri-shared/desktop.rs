@@ -67,6 +67,7 @@ pub fn start(app: &mut App) -> DesktopResult<()> {
 			Err(error) => {
 				eprintln!("Desktop init error: {error}");
 				let _ = fs::write(data_dir_for_mcp.join("desktop-error.log"), format!("Desktop init error: {error}\n"));
+				show_init_error(&handle, &data_dir_for_mcp, &error.to_string());
 			}
 		}
 	});
