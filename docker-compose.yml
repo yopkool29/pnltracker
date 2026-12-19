@@ -38,8 +38,14 @@ services:
       - POSTGRES_URL_TEMPLATE=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pnltracker}
       - JWT_SECRET=${JWT_SECRET}
       - DEBUG_MODE=${DEBUG_MODE:-false}
+      # Répertoire de backup fixe dans le conteneur : la feature Backup/Restore all
+      # l'utilise automatiquement, sans configuration utilisateur.
+      # BACKUP_HOST_DIR n'est utilisé que pour l'affichage dans l'UI.
+      - BACKUP_DIR=/app/backups
+      - BACKUP_HOST_DIR=${BACKUP_HOST_DIR:-./backups}
     volumes:
       - uploads:/app/upload
+      - ${BACKUP_HOST_DIR:-./backups}:/app/backups
 
 volumes:
   pg_data:

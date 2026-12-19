@@ -447,6 +447,7 @@ export default {
             settings_save_error: 'Failed to save settings',
             backup_dir_placeholder: 'Select a backup directory',
             backup_dir_help: 'Backups will be exported to and imported from this directory.',
+            backup_dir_managed_help: 'This directory is automatically configured by Docker on the host machine — no configuration needed. It can be changed via the BACKUP_HOST_DIR variable when starting the container.',
             browse: 'Browse',
             enter_dir_path: 'Enter the directory path:',
         },

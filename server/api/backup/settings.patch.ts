@@ -1,6 +1,7 @@
 import { getAuthDb } from '../../utils/db'
 import auth from '../../utils/auth'
 import { createAppError } from '../../utils/errors'
+import { resolveBackupDir } from '../../utils/backupShared'
 import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -23,6 +24,15 @@ export default defineEventHandler(async (event) => {
 				statusCode: 401,
 				message: 'Unauthorized',
 				tag: 'api.backup.settings.unauthorized',
+			})
+		}
+
+		// En mode managé (docker), le répertoire est imposé par l'environnement
+		if (resolveBackupDir(null).managed) {
+			throw createAppError({
+				statusCode: 400,
+				message: 'Backup directory is managed by the environment and cannot be changed',
+				tag: 'api.backup.settings.managed_mode',
 			})
 		}
 

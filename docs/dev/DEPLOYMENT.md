@@ -197,6 +197,24 @@ docker compose up -d --build
 
 ### Backup
 
+#### Application backups (Backup/Restore all databases)
+
+The application's **Backup/Restore all databases** page automatically uses the host
+directory mounted on `/app/backups` in the container — nothing to configure in the
+application settings. By default it is `./backups` next to `docker-compose.yml`,
+configurable via `BACKUP_HOST_DIR` in `.env`:
+
+```env
+BACKUP_HOST_DIR=/path/to/your/backups
+```
+
+Tip: create the directory before the first launch (`mkdir backups`) so it belongs to
+your user — otherwise Docker creates it as root. Files written by the container are
+root-owned but world-readable; deleting them from the host only requires write
+permission on the directory.
+
+#### Database backup (raw SQL)
+
 ```bash
 # Database backup
 docker compose exec postgres pg_dump -U pnltracker pnltracker > backup_$(date +%Y%m%d_%H%M%S).sql

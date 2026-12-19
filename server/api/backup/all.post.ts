@@ -1,15 +1,12 @@
 import { restoreBackup } from '~/server/utils/myimport'
 import { getAuthDb, createUserDatabase, wipeUserDatabase } from '~/server/utils/db'
 import { createAppError } from '../../utils/errors'
+import { resolveBackupDir } from '../../utils/backupShared'
 import { readdir, rm, mkdtemp, readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import extract from 'extract-zip'
-
-interface BackupConfig {
-	backupDir?: string
-}
 
 interface ImportBody {
 	files: string[]
@@ -70,9 +67,9 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const metadata = user.metadata as Record<string, unknown> | null
-		const backupConfig = (metadata?.backupConfig as BackupConfig | undefined) ?? {}
+		const backupDirConfig = resolveBackupDir(metadata)
 
-		if (!backupConfig.backupDir) {
+		if (!backupDirConfig.dir) {
 			throw createAppError({
 				statusCode: 400,
 				message: 'Backup directory not configured',
@@ -80,7 +77,7 @@ export default defineEventHandler(async (event) => {
 			})
 		}
 
-		const backupDir = resolve(backupConfig.backupDir)
+		const backupDir = resolve(backupDirConfig.dir)
 		if (!existsSync(backupDir)) {
 			throw createAppError({
 				statusCode: 400,

@@ -44,7 +44,7 @@
                     <div v-if="backupSettings.backupDir" class="mb-4 p-3 rounded-lg bg-elevated text-sm">
                         <UIcon name="i-heroicons-folder" class="w-4 h-4 mr-1 inline text-primary" />
                         <span class="text-muted">{{ $t('pages.backup_restore.backup_dir') }}:</span>
-                        <span class="font-mono ml-1">{{ backupSettings.backupDir }}</span>
+                        <span class="font-mono ml-1">{{ displayBackupDir }}</span>
                     </div>
 
                     <!-- Liste des DB -->
@@ -159,7 +159,7 @@
                     <div v-if="backupSettings.backupDir" class="mb-4 p-3 rounded-lg bg-elevated text-sm">
                         <UIcon name="i-heroicons-folder" class="w-4 h-4 mr-1 inline text-primary" />
                         <span class="text-muted">{{ $t('pages.backup_restore.backup_dir') }}:</span>
-                        <span class="font-mono ml-1">{{ backupSettings.backupDir }}</span>
+                        <span class="font-mono ml-1">{{ displayBackupDir }}</span>
                     </div>
 
                     <div v-if="backupSettings.backupDir" class="space-y-4">
@@ -289,8 +289,18 @@
                     </template>
 
                     <div class="space-y-6">
+                        <!-- Mode managé (docker) : répertoire imposé par l'environnement, rien à configurer -->
+                        <div v-if="backupSettings.managed">
+                            <label class="block text-sm font-medium mb-2">{{ $t('pages.backup_restore.backup_dir') }}</label>
+                            <div class="p-3 rounded-lg bg-elevated text-sm">
+                                <UIcon name="i-heroicons-folder" class="w-4 h-4 mr-1 inline text-primary" />
+                                <span class="font-mono">{{ displayBackupDir }}</span>
+                            </div>
+                            <p class="text-xs text-muted mt-2">{{ $t('pages.backup_restore.backup_dir_managed_help') }}</p>
+                        </div>
+
                         <!-- Backup directory -->
-                        <div>
+                        <div v-else>
                             <label class="block text-sm font-medium mb-2">{{ $t('pages.backup_restore.backup_dir') }}</label>
                             <div class="flex gap-2">
                                 <UInput
@@ -313,6 +323,7 @@
 
                         <!-- Bouton sauvegarder -->
                         <UButton
+                            v-if="!backupSettings.managed"
                             :loading="isSavingSettings"
                             :disabled="isSavingSettings"
                             color="primary"
@@ -375,6 +386,7 @@ const tabItems = computed(() => [
 const {
 	backupSettings,
 	backupDirInput,
+	displayBackupDir,
 	isSavingSettings,
 	isTauri,
 	pickBackupDir,

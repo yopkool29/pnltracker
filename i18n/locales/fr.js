@@ -453,6 +453,7 @@ export default {
             settings_save_error: 'Échec de l\'enregistrement des paramètres',
             backup_dir_placeholder: 'Sélectionner un répertoire de sauvegarde',
             backup_dir_help: 'Les sauvegardes seront exportées et importées depuis ce répertoire.',
+            backup_dir_managed_help: 'Ce répertoire est configuré automatiquement par Docker sur la machine hôte — aucune configuration n\'est nécessaire. Il peut être modifié via la variable BACKUP_HOST_DIR au lancement du conteneur.',
             browse: 'Parcourir',
             enter_dir_path: 'Saisissez le chemin du répertoire :',
         },

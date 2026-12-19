@@ -1,13 +1,10 @@
 import { getAuthDb } from '../../utils/db'
 import auth from '../../utils/auth'
 import { createAppError } from '../../utils/errors'
+import { resolveBackupDir } from '../../utils/backupShared'
 import { readdir, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { resolve, basename } from 'node:path'
-
-interface BackupConfig {
-	backupDir?: string
-}
 
 interface ZipEntry {
 	filename: string
@@ -50,9 +47,9 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const metadata = user.metadata as Record<string, unknown> | null
-		const backupConfig = (metadata?.backupConfig as BackupConfig | undefined) ?? {}
+		const backupDirConfig = resolveBackupDir(metadata)
 
-		if (!backupConfig.backupDir) {
+		if (!backupDirConfig.dir) {
 			throw createAppError({
 				statusCode: 400,
 				message: 'Backup directory not configured',
@@ -60,7 +57,7 @@ export default defineEventHandler(async (event) => {
 			})
 		}
 
-		const backupDir = resolve(backupConfig.backupDir)
+		const backupDir = resolve(backupDirConfig.dir)
 		if (!existsSync(backupDir)) {
 			throw createAppError({
 				statusCode: 400,

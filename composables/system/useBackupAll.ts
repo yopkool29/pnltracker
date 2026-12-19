@@ -45,9 +45,19 @@ export const useBackupAll = () => {
 	const { selectedDbIds } = storeToRefs(backupStore)
 
 	// --- Settings ---
-	const backupSettings = ref({ backupDir: '' })
+	const backupSettings = ref<{ backupDir: string; managed: boolean; hostDir: string | null }>({
+		backupDir: '',
+		managed: false,
+		hostDir: null,
+	})
 	const backupDirInput = ref('')
 	const isSavingSettings = ref(false)
+
+	// En mode managé (docker), on affiche le chemin hôte — le chemin conteneur ne veut rien dire pour l'utilisateur
+	const displayBackupDir = computed(() => {
+		if (backupSettings.value.managed && backupSettings.value.hostDir) return backupSettings.value.hostDir
+		return backupSettings.value.backupDir
+	})
 
 	const isTauri = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__
 
@@ -65,7 +75,7 @@ export const useBackupAll = () => {
 
 	const fetchSettings = async () => {
 		try {
-			const settings = await $fetch<{ backupDir: string }>('/api/backup/settings')
+			const settings = await $fetch<{ backupDir: string; managed: boolean; hostDir: string | null }>('/api/backup/settings')
 			backupSettings.value = settings
 			backupDirInput.value = settings.backupDir
 		} catch (error) {
@@ -76,7 +86,7 @@ export const useBackupAll = () => {
 	const saveSettings = async () => {
 		isSavingSettings.value = true
 		try {
-			const settings = await $fetch<{ backupDir: string }>('/api/backup/settings', {
+			const settings = await $fetch<{ backupDir: string; managed: boolean; hostDir: string | null }>('/api/backup/settings', {
 				method: 'PATCH',
 				body: { backupDir: backupDirInput.value },
 			})
@@ -220,6 +230,7 @@ export const useBackupAll = () => {
 	return {
 		backupSettings,
 		backupDirInput,
+		displayBackupDir,
 		isSavingSettings,
 		isTauri,
 		pickBackupDir,

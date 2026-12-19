@@ -1,12 +1,10 @@
 import { getAuthDb } from '../../utils/db'
 import auth from '../../utils/auth'
 import { createAppError } from '../../utils/errors'
+import { resolveBackupDir } from '../../utils/backupShared'
 
-interface BackupConfig {
-	backupDir?: string
-}
-
-// Returns the backup config stored in user.metadata.backupConfig
+// Returns the effective backup config : imposed by the environment in docker
+// mode (managed), otherwise stored in user.metadata.backupConfig
 export default defineEventHandler(async (event) => {
 	await auth(event)
 
@@ -35,10 +33,12 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const metadata = user.metadata as Record<string, unknown> | null
-		const backupConfig = (metadata?.backupConfig as BackupConfig | undefined) ?? {}
+		const effective = resolveBackupDir(metadata)
 
 		return {
-			backupDir: backupConfig.backupDir ?? '',
+			backupDir: effective.dir ?? '',
+			managed: effective.managed,
+			hostDir: effective.hostDir,
 		}
 	} catch (error) {
 		const err = error as { statusCode?: number; data?: { tag?: string } }

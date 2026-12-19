@@ -66,3 +66,5 @@ src-tauri/gen/
 vendor/
 docs/dev/BUILD_RELEASE.md
 docker-compose.override.yml
+backups/
+.archify
